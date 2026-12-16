@@ -1,7 +1,9 @@
 # Configuración local con credenciales sensibles
+.env
 config.js
 
-# Archivos del sistema y editores
+# Dependencias y archivos del sistema/editores
+node_modules/
 .DS_Store
 Thumbs.db
 .vscode/

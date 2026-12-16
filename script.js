@@ -1,7 +1,3 @@
-const SURVEY_CONFIG = window.SURVEY_CONFIG || {};
-const AIRTABLE_CONFIG = SURVEY_CONFIG.airtable || {};
-const N8N_WEBHOOK_URL = SURVEY_CONFIG.n8nWebhookUrl || "";
-
 const SCALE_TEXTS = {
   nivel_satisfaccion: {
     1: "Muy insatisfecho",
@@ -85,7 +81,7 @@ form.addEventListener("reset", () => {
   });
 });
 
-// Validación y envío del formulario a Airtable
+// Validación y envío del formulario al backend (/api/encuesta)
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   ocultarErrorEnvio();
@@ -142,25 +138,14 @@ form.addEventListener("submit", async (event) => {
   setLoadingState(true);
 
   try {
-    const airtableResult = await enviarAAirtable(respuesta);
-    const airtableRecordId = airtableResult?.records?.[0]?.id || null;
+    const resultado = await enviarEncuestaAlServidor(respuesta);
     guardarRespuestaLocal(respuesta);
-    console.log("Registro guardado en Airtable:", airtableResult);
-
-    let avisoWebhook = null;
-    try {
-      const n8nResult = await enviarAWebhookN8n(respuesta, airtableRecordId);
-      console.log("Webhook de n8n ejecutado correctamente:", n8nResult);
-    } catch (webhookError) {
-      console.error("Error al llamar al webhook de n8n:", webhookError);
-      avisoWebhook = `La encuesta se guardó en Airtable, pero no se pudo activar el aviso por correo en n8n (${webhookError.message}).`;
-    }
-
-    mostrarConfirmacion(respuesta, avisoWebhook);
+    console.log("Encuesta procesada:", resultado);
+    mostrarConfirmacion(respuesta, resultado.webhook_warning || null);
   } catch (error) {
-    console.error("Error al enviar a Airtable:", error);
+    console.error("Error al enviar la encuesta:", error);
     mostrarErrorEnvio(
-      `No se pudo guardar la encuesta en Airtable: ${error.message}. Verifica tu conexión e inténtalo de nuevo.`
+      `No se pudo enviar la encuesta: ${error.message}. Verifica tu conexión e inténtalo de nuevo.`
     );
   } finally {
     setLoadingState(false);
@@ -175,90 +160,27 @@ newResponseBtn.addEventListener("click", () => {
   idInput.focus();
 });
 
-async function enviarAAirtable(respuesta) {
-  if (!AIRTABLE_CONFIG.baseId || !AIRTABLE_CONFIG.tableId || !AIRTABLE_CONFIG.token) {
-    throw new Error(
-      "Falta configurar config.js (copia config.example.js como config.js y añade tus credenciales de Airtable)."
-    );
-  }
-
-  const url = `https://api.airtable.com/v0/${AIRTABLE_CONFIG.baseId}/${AIRTABLE_CONFIG.tableId}`;
-
-  const payload = {
-    records: [
-      {
-        fields: {
-          IDEstudiante: respuesta.id_estudiante,
-          NivelSatisfaccion: respuesta.nivel_satisfaccion,
-          ClaridadContenido: respuesta.claridad_contenido,
-          AplicabilidadPractica: respuesta.aplicabilidad_practica,
-          ComentariosAdicionales: respuesta.comentarios_adicionales,
-        },
-      },
-    ],
-  };
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${AIRTABLE_CONFIG.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    let detalle = `HTTP ${response.status}`;
-    try {
-      const errorData = await response.json();
-      if (errorData?.error?.message) {
-        detalle = errorData.error.message;
-      }
-    } catch {
-      // Ignorar error al leer JSON de respuesta
-    }
-    throw new Error(detalle);
-  }
-
-  return response.json();
-}
-
-async function enviarAWebhookN8n(respuesta, airtableRecordId = null) {
-  if (!N8N_WEBHOOK_URL) {
-    throw new Error("Falta configurar n8nWebhookUrl en config.js.");
-  }
-
-  const payload = {
-    id_estudiante: respuesta.id_estudiante,
-    nivel_satisfaccion: respuesta.nivel_satisfaccion,
-    nivel_satisfaccion_texto: SCALE_TEXTS.nivel_satisfaccion[respuesta.nivel_satisfaccion],
-    claridad_contenido: respuesta.claridad_contenido,
-    claridad_contenido_texto: SCALE_TEXTS.claridad_contenido[respuesta.claridad_contenido],
-    aplicabilidad_practica: respuesta.aplicabilidad_practica,
-    aplicabilidad_practica_texto:
-      SCALE_TEXTS.aplicabilidad_practica[respuesta.aplicabilidad_practica],
-    comentarios_adicionales: respuesta.comentarios_adicionales,
-    fecha_envio: respuesta.fecha_envio,
-    airtable_record_id: airtableRecordId,
-  };
-
-  const response = await fetch(N8N_WEBHOOK_URL, {
+async function enviarEncuestaAlServidor(respuesta) {
+  const response = await fetch("/api/encuesta", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(respuesta),
   });
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    // Respuesta no JSON
   }
 
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    return response.json();
+  if (!response.ok) {
+    throw new Error(data?.error || `HTTP ${response.status}`);
   }
-  return response.text();
+
+  return data || { ok: true };
 }
 
 function setLoadingState(isLoading) {
