@@ -1,0 +1,8 @@
+# Configuración local con credenciales sensibles
+config.js
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

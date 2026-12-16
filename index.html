@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de Opinión — Curso de Antigravity</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="survey-header">
+      <span class="badge">Curso de Antigravity</span>
+      <h1>Encuesta de Opinión</h1>
+      <p>
+        Tu retroalimentación nos ayuda a mejorar el contenido y la experiencia del curso.
+        Solo te tomará un par de minutos.
+      </p>
+    </header>
+
+    <section class="card" id="form-section">
+      <form id="encuesta-form" novalidate>
+        <!-- Identificador del estudiante -->
+        <div class="form-group">
+          <label for="id_estudiante" class="field-label">
+            ID del estudiante <span class="required" aria-hidden="true">*</span>
+          </label>
+          <p class="field-hint">Escribe tu identificador único de alumno.</p>
+          <input
+            type="text"
+            id="id_estudiante"
+            name="id_estudiante"
+            placeholder="Ej. EST-001"
+            autocomplete="off"
+            required
+          />
+          <span class="error-message" id="error-id_estudiante" role="alert"></span>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Pregunta 1: Nivel de satisfacción -->
+        <fieldset class="form-group rating-group" data-field="nivel_satisfaccion">
+          <legend class="field-label">
+            1. Nivel de satisfacción general con el curso <span class="required" aria-hidden="true">*</span>
+          </legend>
+          <div class="scale-labels">
+            <span>1 — Muy insatisfecho</span>
+            <span>5 — Muy satisfecho</span>
+          </div>
+          <div class="rating-options" role="radiogroup" aria-label="Nivel de satisfacción">
+            <label class="rating-option">
+              <input type="radio" name="nivel_satisfaccion" value="1" required />
+              <span class="rating-box">1</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="nivel_satisfaccion" value="2" />
+              <span class="rating-box">2</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="nivel_satisfaccion" value="3" />
+              <span class="rating-box">3</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="nivel_satisfaccion" value="4" />
+              <span class="rating-box">4</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="nivel_satisfaccion" value="5" />
+              <span class="rating-box">5</span>
+            </label>
+          </div>
+          <div class="selected-label" id="label-nivel_satisfaccion"></div>
+          <span class="error-message" id="error-nivel_satisfaccion" role="alert"></span>
+        </fieldset>
+
+        <!-- Pregunta 2: Claridad del contenido -->
+        <fieldset class="form-group rating-group" data-field="claridad_contenido">
+          <legend class="field-label">
+            2. Claridad del contenido y explicaciones <span class="required" aria-hidden="true">*</span>
+          </legend>
+          <div class="scale-labels">
+            <span>1 — Muy poco claro</span>
+            <span>5 — Muy claro</span>
+          </div>
+          <div class="rating-options" role="radiogroup" aria-label="Claridad del contenido">
+            <label class="rating-option">
+              <input type="radio" name="claridad_contenido" value="1" required />
+              <span class="rating-box">1</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="claridad_contenido" value="2" />
+              <span class="rating-box">2</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="claridad_contenido" value="3" />
+              <span class="rating-box">3</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="claridad_contenido" value="4" />
+              <span class="rating-box">4</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="claridad_contenido" value="5" />
+              <span class="rating-box">5</span>
+            </label>
+          </div>
+          <div class="selected-label" id="label-claridad_contenido"></div>
+          <span class="error-message" id="error-claridad_contenido" role="alert"></span>
+        </fieldset>
+
+        <!-- Pregunta 3: Aplicabilidad práctica -->
+        <fieldset class="form-group rating-group" data-field="aplicabilidad_practica">
+          <legend class="field-label">
+            3. Aplicabilidad práctica en tus proyectos <span class="required" aria-hidden="true">*</span>
+          </legend>
+          <div class="scale-labels">
+            <span>1 — Nada aplicable</span>
+            <span>5 — Muy aplicable</span>
+          </div>
+          <div class="rating-options" role="radiogroup" aria-label="Aplicabilidad práctica">
+            <label class="rating-option">
+              <input type="radio" name="aplicabilidad_practica" value="1" required />
+              <span class="rating-box">1</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="aplicabilidad_practica" value="2" />
+              <span class="rating-box">2</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="aplicabilidad_practica" value="3" />
+              <span class="rating-box">3</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="aplicabilidad_practica" value="4" />
+              <span class="rating-box">4</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="aplicabilidad_practica" value="5" />
+              <span class="rating-box">5</span>
+            </label>
+          </div>
+          <div class="selected-label" id="label-aplicabilidad_practica"></div>
+          <span class="error-message" id="error-aplicabilidad_practica" role="alert"></span>
+        </fieldset>
+
+        <!-- Pregunta 4: Comentarios adicionales -->
+        <div class="form-group">
+          <label for="comentarios_adicionales" class="field-label">
+            4. Comentarios adicionales <span class="optional">(opcional)</span>
+          </label>
+          <p class="field-hint">
+            Cuéntanos qué te gustó más o qué podríamos mejorar en el curso.
+          </p>
+          <textarea
+            id="comentarios_adicionales"
+            name="comentarios_adicionales"
+            rows="4"
+            maxlength="500"
+            placeholder="Escribe aquí tus sugerencias o comentarios..."
+          ></textarea>
+          <div class="char-counter">
+            <span id="char-count">0</span> / 500 caracteres
+          </div>
+        </div>
+
+        <div class="submit-error hidden" id="submit-error" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="reset" class="btn btn-secondary" id="reset-btn">Limpiar</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Enviar encuesta</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sección de confirmación -->
+    <section class="card confirmation hidden" id="confirmation-section" aria-live="polite">
+      <div class="confirmation-icon" aria-hidden="true">✓</div>
+      <h2>¡Gracias por tu opinión!</h2>
+      <p class="confirmation-subtitle">
+        Tu encuesta sobre el curso de Antigravity ha sido registrada correctamente.
+      </p>
+
+      <div class="webhook-warning hidden" id="webhook-warning" role="status"></div>
+
+      <dl class="summary-list" id="summary-list"></dl>
+
+      <div class="form-actions center">
+        <button type="button" class="btn btn-primary" id="new-response-btn">
+          Enviar otra respuesta
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
